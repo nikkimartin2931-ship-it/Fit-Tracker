@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf5ef"><title>My Food Tracker</title>
+<style>
+:root{--bg:#f5f8f5;--card:#fff;--ink:#24352c;--muted:#718078;--green:#397b5b;--pale:#e7f2eb;--line:#e2eae4;--gold:#c38a35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{padding:24px 18px 16px;background:linear-gradient(135deg,#e5f2e9,#f5f8f5)}.wrap{max-width:780px;margin:auto;padding:0 14px 40px}
+h1{font-size:27px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.sub,.muted{color:var(--muted)}.muted{font-size:13px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:13px 0;position:sticky;top:0;background:var(--bg);z-index:3}
+button,.btn{border:0;border-radius:11px;padding:10px 13px;background:#e8eee9;color:var(--ink);font-weight:650;white-space:nowrap;cursor:pointer}
+.tabs button.active,.primary{background:var(--green);color:#fff}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #233b2b08}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:11px;background:var(--pale);color:var(--green);padding:4px 8px;border-radius:99px}
+.progress{height:9px;background:#edf1ee;border-radius:99px;overflow:hidden;margin:8px 0 5px}.progress span{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid input,.grid select{width:100%}
+input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);margin-top:2px;flex-shrink:0}
+.item label{flex:1}.qty{color:var(--muted);font-size:13px;display:block}
+.meal{padding:11px 0;border-bottom:1px solid var(--line)}.foodline{padding:3px 0}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#f7faf7;border-radius:12px;padding:12px}.stat strong{font-size:21px;display:block}
+.logrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.note{background:#fff8e8;border:1px solid #f1e3bd;border-radius:12px;padding:12px;color:#67562d;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(min-width:620px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:12px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>My Food Tracker 🌿</h1><p class="sub">Food log, automatic macro estimates, and your 100-day progress.</p></div></header>
+<main class="wrap">
+<nav class="tabs">
+<button class="active" data-tab="dashboard">📈 100 days</button><button data-tab="log">✍️ Food log</button><button data-tab="grocery">🛒 Grocery</button><button data-tab="meals">🍽️ Meal guide</button>
+</nav>
+
+<section id="dashboard" class="panel active">
+ <div class="card">
+  <div class="row"><div><h2>Your 100-day journey</h2><div class="muted">Choose your start date. Day count updates automatically.</div></div><span class="tag" id="dayBadge">Day 1 / 100</span></div>
+  <div class="grid"><label class="muted">Start date<input type="date" id="startDate"></label><label class="muted">Target weight (kg)<input type="number" id="goalWeight" min="1" step=".1" placeholder="Optional"></label></div>
+  <div class="progress"><span id="journeyBar"></span></div><div class="row muted"><span id="journeyText">0% completed</span><span id="daysLeft">100 days to go</span></div>
+ </div>
+ <div class="card">
+  <h2>Daily targets</h2><div class="muted">Editable starting targets. Adjust with your coach/dietitian if needed.</div>
+  <div class="grid" style="margin-top:10px"><label class="muted">Calories (kcal)<input id="targetCal" type="number" min="0"></label><label class="muted">Protein (g)<input id="targetProtein" type="number" min="0" step=".1"></label></div>
+  <div style="margin-top:14px"><div class="row"><strong>Calories today</strong><span id="dashCal">0 / 1600 kcal</span></div><div class="progress"><span id="dashCalBar"></span></div>
+  <div class="row"><strong>Protein today</strong><span id="dashProtein">0 / 125 g</span></div><div class="progress"><span id="dashProteinBar"></span></div></div>
+ </div>
+ <div class="card"><h2>Progress snapshot</h2><div class="statgrid">
+  <div class="stat"><span class="muted">Days logged</span><strong id="loggedDays">0</strong></div><div class="stat"><span class="muted">Food entries</span><strong id="entryCount">0</strong></div>
+  <div class="stat"><span class="muted">Latest weight</span><strong id="latestWeight">—</strong></div><div class="stat"><span class="muted">Weight change</span><strong id="weightChange">—</strong></div>
+ </div></div>
+ <div class="card"><h2>Weight check-ins</h2><div class="muted">Optional. Weigh under similar conditions; focus on the trend, not daily fluctuations.</div>
+  <div class="grid" style="margin:12px 0"><input type="date" id="weightDate"><input type="number" id="weightValue" min="1" step=".1" placeholder="Weight in kg"></div>
+  <button class="btn primary" style="width:100%" onclick="addWeight()">+ Save weight</button><div id="weightEntries" style="margin-top:8px"></div>
+ </div>
+</section>
+
+<section id="log" class="panel">
+ <div class="card"><h2>Daily food log</h2><div class="muted">Pick a food preset or enter nutrition per 100g from its label/database. For liquids, enter the amount in ml and use values per 100ml.</div>
+  <label class="muted" style="display:block;margin:12px 0 5px">Log date<input type="date" id="logDate" style="display:block;width:100%"></label>
+  <label class="muted" style="display:block;margin-bottom:5px">Food preset<select id="foodPreset" style="display:block;width:100%"></select></label>
+  <div class="grid">
+   <input id="foodName" placeholder="Food name">
+   <input id="foodAmount" type="number" min="0" step=".1" placeholder="Amount (g/ml)">
+   <input id="perCal" type="number" min="0" step=".1" placeholder="kcal per 100g/ml">
+   <input id="perProtein" type="number" min="0" step=".1" placeholder="Protein g per 100g/ml">
+  </div>
+  <div class="note" style="margin-top:10px">Computed amount uses: entered grams or ml ÷ 100 × nutrition per 100g or 100ml. Preset values are estimates; use the exact package label when available.</div>
+  <div class="row" style="margin-top:12px"><span class="muted">Estimated for this serving</span><strong id="servingEstimate">0 kcal · 0g protein</strong></div>
+  <button class="btn primary" style="width:100%;margin-top:10px" onclick="addFood()">+ Add food</button>
+ </div>
+ <div class="card"><div class="row"><div><h2>Daily totals</h2><div class="muted" id="selectedDateLabel"></div></div><span class="tag" id="logTotals">0 kcal</span></div>
+  <div class="row"><strong>Calories</strong><span id="logCalText">0 / 1600 kcal</span></div><div class="progress"><span id="logCalBar"></span></div>
+  <div class="row"><strong>Protein</strong><span id="logProteinText">0 / 125 g</span></div><div class="progress"><span id="logProteinBar"></span></div>
+  <div id="foodEntries">No foods logged yet.</div>
+ </div>
+</section>
+
+<section id="grocery" class="panel"><div class="card">
+ <div class="row"><div><h2>Weekly shopping list</h2><div class="muted">Tick items as you shop.</div></div><span class="tag" id="groceryCount">0 / 0</span></div>
+ <div class="progress"><span id="groceryBar"></span></div><div class="row"><strong>Shopping items</strong><button class="btn" onclick="resetChecks()">Reset</button></div><div id="groceryGroups"></div>
+ <p class="muted">Quantities are approximate for the 7-day meal guide. Check pack sizes and drained weights.</p></div></section>
+
+<section id="meals" class="panel"><div class="card"><div class="row"><div><h2>7-day meal guide</h2><div class="muted">Select a day to view the suggested meals.</div></div><select id="daySelect"></select></div><div id="dayMeals"></div></div>
+ <div class="note">Weight guide: chicken, fish and beef are raw edible weight; rice is cooked weight; oats are dry weight; tuna is drained weight. This is a meal guide, not a verified 1,600-kcal menu. Calories and protein vary by brand, cut and cooking method.</div></section>
+<footer>Data is saved in this browser on this device only. Export/backup is not automatic.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const todayStr=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+let checks=load("mft-checks",{}),logs=load("mft-logs",{}),weights=load("mft-weights",[]);
+let settings=load("mft-settings",{start:todayStr(),cal:1600,protein:125,goal:""});
+const presets=[
+ ["Chicken breast, raw",120,22.5],["Chicken breast, cooked",165,31],["Egg, whole",143,12.6],
+ ["White rice, cooked",130,2.7],["White rice, uncooked",365,7.1],["Oats, dry",389,16.9],
+ ["Tilapia, raw",96,20.1],["Lean beef, raw",170,21],["Tuna in water, drained",116,25.5],
+ ["Firm tofu",144,17.3],["Sweet potato, boiled",76,1.4],["Banana",89,1.1],
+ ["Broccoli",34,2.8],["Cabbage",25,1.3],["Whole wheat bread",247,13],["Non-fat milk",34,3.4]
+];
+const groceries=[
+ {name:"Protein & dairy",items:[["Chicken breast, boneless/skinless","1.2 kg raw"],["Tilapia fillet","600 g raw"],["Lean beef","350 g raw"],["Tuna in water","4–5 cans; check drained weight"],["Tofu","500 g"],["Eggs","14 pieces"],["Non-fat milk","2 liters"]]},
+ {name:"Carbs & fruit",items:[["Rice","1 kg uncooked"],["Oats","300 g dry"],["Whole wheat bread","1 small loaf"],["Kamote","500 g"],["Bananas","4 pieces"],["Apple","1 piece"],["Strawberries","200 g"]]},
+ {name:"Vegetables",items:[["Broccoli","300 g"],["Cabbage","500 g"],["Pechay","300 g"],["Cucumber","300 g"],["Sayote","300 g"],["Kangkong","1 bunch"],["Malunggay","1 small bunch"]]},
+ {name:"Seasonings & essentials",items:[["Garlic","as needed"],["Onion","as needed"],["Ginger","as needed"],["Soy sauce","as needed"],["Vinegar","as needed"],["Black pepper","as needed"],["Salt","as needed"],["Cooking oil","weigh the amount used"]]}
+];
+const days=[
+ ["Monday",[["Breakfast",["Oats 40g (dry)","Non-fat milk 250ml","Eggs 2 pieces","Banana 80g"]],["Lunch",["Chicken breast 175g (raw)","Rice 150g (cooked)","Pechay 150g","Oil 5g"]],["Dinner",["Tuna 120g (drained)","Tofu 100g","Rice 150g (cooked)","Cucumber 150g"]]]],
+ ["Tuesday",[["Breakfast",["Whole wheat bread 75g","Tuna 80g (drained)","Egg 1 piece","Milk 200ml"]],["Lunch",["Chicken breast 175g (raw)","Rice 160g (cooked)","Broccoli 150g","Oil 5g"]],["Dinner",["Tilapia 150g (raw)","Rice 150g (cooked)","Tofu 100g","Cabbage 150g"]]]],
+ ["Wednesday",[["Breakfast",["Oats 40g (dry)","Milk 250ml","Eggs 2 pieces","Strawberries 100g"]],["Lunch",["Lean beef 130g (raw)","Rice 150g (cooked)","Cabbage 150g"]],["Dinner",["Chicken breast 175g (raw)","Kamote 180g","Sayote 150g","Oil 5g"]]]],
+ ["Thursday",[["Breakfast",["Eggs 2 pieces","Whole wheat bread 75g","Milk 250ml"]],["Lunch",["Chicken breast 190g (raw)","Rice 150g (cooked)","Kangkong 150g"]],["Dinner",["Tuna 120g (drained)","Tofu 150g","Rice 150g (cooked)","Cucumber 150g"]]]],
+ ["Friday",[["Breakfast",["Oats 40g (dry)","Milk 250ml","Eggs 2 pieces","Banana 80g"]],["Lunch",["Chicken breast 175g (raw)","Rice 150g (cooked)","Broccoli 150g","Oil 5g"]],["Dinner",["Tilapia 150g (raw)","Kamote 180g","Tofu 100g","Pechay 150g"]]]],
+ ["Saturday",[["Breakfast",["Whole wheat bread 75g","Tuna 100g (drained)","Egg 1 piece","Milk 200ml"]],["Lunch",["Lean beef 130g (raw)","Rice 160g (cooked)","Vegetables 200g"]],["Dinner",["Chicken breast 175g (raw)","Rice 150g (cooked)","Cabbage 150g","Oil 5g"]]]],
+ ["Sunday",[["Breakfast",["Oats 40g (dry)","Milk 250ml","Eggs 2 pieces","Apple 100g"]],["Lunch",["Chicken breast 190g (raw)","Rice 150g (cooked)","Sayote and malunggay 200g"]],["Dinner",["Tilapia 150g (raw)","Tofu 100g","Rice 150g (cooked)","Vegetables 150g"]]]]
+];
+function save(){localStorage.setItem("mft-checks",JSON.stringify(checks));localStorage.setItem("mft-logs",JSON.stringify(logs));localStorage.setItem("mft-weights",JSON.stringify(weights));localStorage.setItem("mft-settings",JSON.stringify(settings))}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function totals(date){let a=logs[date]||[];return {cal:a.reduce((s,x)=>s+(+x.cal||0),0),protein:a.reduce((s,x)=>s+(+x.protein||0),0),entries:a.length}}
+function pct(v,t){return t>0?Math.min(100,v/t*100):0}
+function setBar(id,v,t){$(id).style.width=pct(v,t)+"%"}
+function renderGroceries(){let h="",n=0,d=0;groceries.forEach((g,gi)=>{h+=`<div style="margin-top:15px"><h3>${g.name}</h3>`;g.items.forEach((it,ii)=>{let id=gi+"-"+ii;n++;if(checks[id])d++;h+=`<div class="item"><input type="checkbox" ${checks[id]?"checked":""} onchange="checks['${id}']=this.checked;save();renderGroceries()"><label>${it[0]}<span class="qty">${it[1]}</span></label></div>`});h+="</div>"});$("groceryGroups").innerHTML=h;$("groceryCount").textContent=`${d} / ${n}`;setBar("groceryBar",d,n)}
+function resetChecks(){checks={};save();renderGroceries()}
+function renderMeals(){$("daySelect").innerHTML=days.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join("");$("daySelect").onchange=showDay;showDay()}
+function showDay(){let d=days[+$("daySelect").value];$("dayMeals").innerHTML=`<h3 style="margin-top:16px">${d[0]}</h3>`+d[1].map(m=>`<div class="meal"><strong>${m[0]}</strong>${m[1].map(f=>`<div class="foodline">${f}</div>`).join("")}</div>`).join("")}
+function renderPresets(){$("foodPreset").innerHTML='<option value="">Choose a preset (optional)</option>'+presets.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");$("foodPreset").onchange=()=>{let p=presets[+$("foodPreset").value];if(p){$("foodName").value=p[0];$("perCal").value=p[1];$("perProtein").value=p[2];updateEstimate()}}}
+function updateEstimate(){let a=+$("foodAmount").value||0,c=+$("perCal").value||0,p=+$("perProtein").value||0;$("servingEstimate").textContent=`${Math.round(a*c/100)} kcal · ${(a*p/100).toFixed(1)}g protein`}
+["foodAmount","perCal","perProtein"].forEach(id=>$(id).addEventListener("input",updateEstimate));
+function addFood(){let name=$("foodName").value.trim(),amount=+$("foodAmount").value,cal=+$("perCal").value,protein=+$("perProtein").value;if(!name||!amount||(!$("perCal").value&&!$("perProtein").value)){alert("Enter a food name, amount, and at least calories or protein per 100g/ml.");return}let date=$("logDate").value;logs[date]=logs[date]||[];logs[date].push({name,amount,cal:amount*cal/100,protein:amount*protein/100,unit:"g/ml"});save();$("foodName").value="";$("foodAmount").value="";$("perCal").value="";$("perProtein").value="";$("foodPreset").value="";updateEstimate();renderLog();renderDashboard()}
+function deleteFood(i){let a=logs[$("logDate").value]||[];a.splice(i,1);save();renderLog();renderDashboard()}
+function renderLog(){let date=$("logDate").value,t=totals(date);$("selectedDateLabel").textContent=date;$("logTotals").textContent=Math.round(t.cal)+" kcal · "+t.protein.toFixed(1)+"g protein";$("logCalText").textContent=`${Math.round(t.cal)} / ${settings.cal} kcal`;$("logProteinText").textContent=`${t.protein.toFixed(1)} / ${settings.protein} g`;setBar("logCalBar",t.cal,settings.cal);setBar("logProteinBar",t.protein,settings.protein);$("foodEntries").innerHTML=(logs[date]||[]).length?(logs[date]||[]).map((e,i)=>`<div class="logrow"><div><strong>${safe(e.name)}</strong><span class="qty">${e.amount}${e.unit||"g/ml"} · ${Math.round(e.cal)} kcal · ${(+e.protein).toFixed(1)}g protein</span></div><button class="btn" onclick="deleteFood(${i})">Remove</button></div>`).join(""):"<p class='muted'>No foods logged for this date yet.</p>"}
+function addWeight(){let date=$("weightDate").value,v=+$("weightValue").value;if(!date||!v){alert("Enter a date and weight.");return}weights=weights.filter(x=>x.date!==date);weights.push({date,value:v});weights.sort((a,b)=>a.date.localeCompare(b.date));$("weightValue").value="";save();renderDashboard()}
+function renderWeights(){$("weightEntries").innerHTML=weights.slice().reverse().map((w,i)=>`<div class="logrow"><span>${w.date} · <strong>${w.value.toFixed(1)} kg</strong></span><button class="btn" onclick="removeWeight('${w.date}')">Remove</button></div>`).join("")||"<p class='muted'>No weight check-ins yet.</p>"}
+function removeWeight(date){weights=weights.filter(x=>x.date!==date);save();renderDashboard()}
+function renderDashboard(){let today=todayStr(),t=totals(today);let start=new Date(settings.start+"T00:00:00"),now=new Date(today+"T00:00:00");let day=Math.floor((now-start)/86400000)+1;day=Math.max(1,day);$("dayBadge").textContent=`Day ${Math.min(day,100)} / 100`;$("journeyText").textContent=`${Math.min(100,day)}% completed`;$("daysLeft").textContent=day>=100?"100-day journey reached":`${100-day} days to go`;setBar("journeyBar",Math.min(100,day),100);$("dashCal").textContent=`${Math.round(t.cal)} / ${settings.cal} kcal`;$("dashProtein").textContent=`${t.protein.toFixed(1)} / ${settings.protein} g`;setBar("dashCalBar",t.cal,settings.cal);setBar("dashProteinBar",t.protein,settings.protein);
+ let dates=Object.keys(logs).filter(k=>(logs[k]||[]).length);$("loggedDays").textContent=dates.length;$("entryCount").textContent=Object.values(logs).reduce((s,a)=>s+a.length,0);let sorted=weights.slice().sort((a,b)=>a.date.localeCompare(b.date));$("latestWeight").textContent=sorted.length?sorted[sorted.length-1].value.toFixed(1)+" kg":"—";$("weightChange").textContent=sorted.length>1?((sorted[sorted.length-1].value-sorted[0].value)>0?"+":"")+(sorted[sorted.length-1].value-sorted[0].value).toFixed(1)+" kg":"—";renderWeights()}
+function saveSettings(){settings.start=$("startDate").value||todayStr();settings.cal=+$("targetCal").value||1600;settings.protein=+$("targetProtein").value||125;settings.goal=$("goalWeight").value;save();renderLog();renderDashboard()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))});
+$("logDate").value=todayStr();$("weightDate").value=todayStr();$("startDate").value=settings.start;$("targetCal").value=settings.cal;$("targetProtein").value=settings.protein;$("goalWeight").value=settings.goal;
+["startDate","targetCal","targetProtein","goalWeight"].forEach(id=>$(id).addEventListener("change",saveSettings));$("logDate").addEventListener("change",renderLog);
+renderPresets();renderGroceries();renderMeals();renderLog();renderDashboard();
+</script></body></html>
